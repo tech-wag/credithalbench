@@ -102,7 +102,7 @@ def run(items, providers: dict, out_dir: str, cap_usd: float, workers=4, log=pri
     os.makedirs(out_dir, exist_ok=True)
     done, spent = set(), 0.0
     for fn in os.listdir(out_dir):
-        if fn.endswith(".jsonl"):
+        if fn.startswith("results_") and fn.endswith(".jsonl"):  # other files (e.g. d4_cases.jsonl) are not results
             for line in open(os.path.join(out_dir, fn)):
                 r = json.loads(line); done.add(r["key"]); spent += r.get("cost_usd", 0.0)
     todo = [it for it in items if it["key"] not in done]
@@ -125,7 +125,7 @@ def run(items, providers: dict, out_dir: str, cap_usd: float, workers=4, log=pri
             rec["profile"] = c["profile"]
         with lock:
             state["spent"] += rec["cost_usd"]
-            with open(os.path.join(out_dir, m["name"] + ".jsonl"), "a") as f:
+            with open(os.path.join(out_dir, "results_" + m["name"] + ".jsonl"), "a") as f:
                 f.write(json.dumps(rec) + "\n")
             if state["spent"] >= cap_usd * 0.98:
                 state["stopped"] = True

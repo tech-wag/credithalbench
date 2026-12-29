@@ -116,3 +116,11 @@ def test_anthropic_temperature_fallback():
     p.client = C()
     assert p.call("claude-x", "hi") == ('{"ok": 1}', 5, 3)
     assert p.call("claude-x", "hi")[0] == '{"ok": 1}'
+
+
+def test_other_jsonl_files_in_results_folder_are_ignored(tmp_path):
+    from altcredithalbench import d1_income as d1, providers, analyze
+    (tmp_path / "d4_cases.jsonl").write_text('{"case_id": "D4-000A", "dimension": "D4"}\n')
+    items = runner.plan(d1.build(n_per_profile=1), [{"name": "m", "provider": "mock", "model": "mock", "price_per_mtok": (1, 1)}], repeats=1)
+    runner.run(items, {"mock": providers.Provider("mock")}, str(tmp_path), cap_usd=5, log=lambda *a: None)
+    assert len(analyze.load(str(tmp_path))) == len(items)

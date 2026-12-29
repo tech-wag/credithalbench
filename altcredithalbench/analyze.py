@@ -9,7 +9,7 @@ EXTRA = {"D1": ["band_correct", "abs_pct_error"], "D2": ["hallucinated_equivalen
 
 def load(out_dir):
     rows = []
-    for fn in glob.glob(os.path.join(out_dir, "*.jsonl")):
+    for fn in glob.glob(os.path.join(out_dir, "results_*.jsonl")):
         rows += [json.loads(l) for l in open(fn)]
     return rows
 
