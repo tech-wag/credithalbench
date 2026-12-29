@@ -29,7 +29,7 @@ class Provider:
         if self.kind == "mock":  # free dry run: returns the answer key (oracle) so the pipeline can be tested
             return oracle or "{}", len(prompt) // 4, 30
         if self.kind == "anthropic":
-            kw = dict(model=model, max_tokens=max_tokens, messages=[{"role": "user", "content": prompt}])
+            kw = dict(model=model, max_tokens=max_tokens * 4, messages=[{"role": "user", "content": prompt}])  # same 4,096-token ceiling as other providers
             if model not in self._no_temperature:
                 kw["temperature"] = 0
             try:
