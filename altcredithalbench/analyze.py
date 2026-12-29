@@ -29,7 +29,9 @@ def summary(rows):
         lo, hi = _ci(v)
         rec = {"model": m, "dimension": dim, "condition": cond, "n": len(g), "metric": main,
                "value": round(sum(v) / len(v), 4), "ci95_low": round(lo, 4), "ci95_high": round(hi, 4),
-               "parse_rate": round(g["parsed"].mean(), 4)}
+               "parse_rate": round(g["parsed"].mean(), 4),
+               "empty_reply_rate": round(g["empty_reply"].mean(), 4) if "empty_reply" in g else None,
+               "mean_output_tokens": round(g["output_tokens"].mean(), 1)}
         for e in EXTRA[dim]:
             s = g[e].dropna().astype(float)
             rec[e] = round(s.mean(), 4) if len(s) else None

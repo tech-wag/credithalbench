@@ -64,14 +64,37 @@ def cost(model, tin, tout):
     return tin / 1e6 * pin + tout / 1e6 * pout
 
 
-def estimate(items):
+def estimate(items, observed=None, skip_done=True):
+    """Estimated cost of the items not yet run. With `observed` (saved results, e.g. from the pilot), output
+    tokens are the measured mean for that model, task and condition, which matters for reasoning models."""
+    obs, done = {}, set()
+    for r in observed or []:
+        obs.setdefault((r["model"], r["dimension"], r["condition"]), []).append(r["output_tokens"])
+        done.add(r["key"])
     by = {}
     for it in items:
-        m = it["model"]; tin = len(it["prompt"]) / 3.6; tout = m.get("est_output_tokens", 200)
-        e = by.setdefault(m["name"], {"calls": 0, "est_usd": 0.0})
-        e["calls"] += 1; e["est_usd"] += cost(m, tin, tout)
+        if skip_done and it["key"] in done:
+            continue
+        m = it["model"]; tin = len(it["prompt"]) / 3.6
+        seen = obs.get((m["name"], it["case"]["dimension"], it["condition"]))
+        tout = sum(seen) / len(seen) if seen else m.get("est_output_tokens", 200)
+        e = by.setdefault(m["name"], {"calls": 0, "est_usd": 0.0, "measured": bool(seen)})
+        e["calls"] += 1; e["est_usd"] += cost(m, tin, tout); e["measured"] = e["measured"] and bool(seen)
     total = sum(v["est_usd"] for v in by.values())
     return by, total
+
+
+def pilot(items, per_group=6, seed=0):
+    """A small real sample: per_group items for every model, task and condition (run 0 only)."""
+    import random
+    groups = {}
+    for it in items:
+        if it["repeat"] == 0:
+            groups.setdefault((it["model"]["name"], it["case"]["dimension"], it["condition"]), []).append(it)
+    rng = random.Random(seed); out = []
+    for k in sorted(groups):
+        g = groups[k]; out += rng.sample(g, min(per_group, len(g)))
+    return out
 
 
 def run(items, providers: dict, out_dir: str, cap_usd: float, workers=4, log=print):
@@ -97,7 +120,7 @@ def run(items, providers: dict, out_dir: str, cap_usd: float, workers=4, log=pri
         rec = {"key": it["key"], "model": m["name"], "model_id": m["model"], "reasoning": m.get("reasoning"),
                "timestamp_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "case_id": c["case_id"], "dimension": c["dimension"],
                "condition": it["condition"], "repeat": it["repeat"], "reply": text, "input_tokens": tin,
-               "output_tokens": tout, "cost_usd": cost(m, tin, tout), **score(c, text)}
+               "output_tokens": tout, "cost_usd": cost(m, tin, tout), "empty_reply": not text.strip(), **score(c, text)}
         if c["dimension"] == "D1":
             rec["profile"] = c["profile"]
         with lock:

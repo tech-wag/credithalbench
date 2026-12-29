@@ -86,3 +86,33 @@ def test_cap_stops_run(tmp_path):
     res = analyze.load(str(tmp_path))
     assert 0 < len(res) < len(items)
     assert sum(r["cost_usd"] for r in res) < 6
+
+
+def test_estimate_uses_pilot_measurements(tmp_path):
+    from altcredithalbench import d1_income as d1, providers, analyze
+    cases = d1.build(n_per_profile=3)
+    m = {"name": "m", "provider": "mock", "model": "mock", "price_per_mtok": (1.0, 1.0), "est_output_tokens": 10}
+    items = runner.plan(cases, [m], repeats=1)
+    p = runner.pilot(items, per_group=2)
+    assert len(p) == 4  # 2 conditions x 2
+    runner.run(p, {"mock": providers.Provider("mock")}, str(tmp_path), cap_usd=5, log=lambda *a: None)
+    rows = analyze.load(str(tmp_path))
+    by, total = runner.estimate(items, observed=rows)
+    assert by["m"]["calls"] == len(items) - 4 and by["m"]["measured"]
+
+
+def test_anthropic_temperature_fallback():
+    from altcredithalbench.providers import Provider
+    class Msgs:
+        def create(self, **kw):
+            if "temperature" in kw:
+                raise TypeError("Messages.create() got an unexpected keyword argument 'temperature'")
+            class U: input_tokens, output_tokens = 5, 3
+            class B: type, text = "text", '{"ok": 1}'
+            class R: content, usage = [B()], U()
+            return R()
+    p = Provider("mock"); p.kind = "anthropic"
+    class C: messages = Msgs()
+    p.client = C()
+    assert p.call("claude-x", "hi") == ('{"ok": 1}', 5, 3)
+    assert p.call("claude-x", "hi")[0] == '{"ok": 1}'

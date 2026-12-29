@@ -29,8 +29,16 @@ class Provider:
         if self.kind == "mock":  # free dry run: returns the answer key (oracle) so the pipeline can be tested
             return oracle or "{}", len(prompt) // 4, 30
         if self.kind == "anthropic":
-            r = self.client.messages.create(model=model, max_tokens=max_tokens, temperature=0,
-                                            messages=[{"role": "user", "content": prompt}])
+            kw = dict(model=model, max_tokens=max_tokens, messages=[{"role": "user", "content": prompt}])
+            if model not in self._no_temperature:
+                kw["temperature"] = 0
+            try:
+                r = self.client.messages.create(**kw)
+            except TypeError as e:  # newer SDKs / models may not take temperature
+                if "temperature" in str(e) and model not in self._no_temperature:
+                    self._no_temperature.add(model)
+                    return self.call(model, prompt, max_tokens)
+                raise
             text = "".join(b.text for b in r.content if getattr(b, "type", "") == "text")
             return text, r.usage.input_tokens, r.usage.output_tokens
         if self.kind in ("openai", "openai_compatible"):
@@ -43,7 +51,7 @@ class Provider:
                 kw.update(temperature=0, max_tokens=max_tokens)
             try:
                 r = self.client.chat.completions.create(**kw)
-            except Exception as e:  # some reasoning models reject temperature / max_tokens
+            except Exception as e:  # some reasoning models reject temperature / max_tokens (or the SDK does)
                 msg = str(e).lower()
                 if model not in self._no_temperature and ("temperature" in msg or "max_tokens" in msg or "unsupported" in msg):
                     self._no_temperature.add(model)
