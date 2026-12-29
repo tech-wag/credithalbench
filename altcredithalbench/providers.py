@@ -70,7 +70,8 @@ class Provider:
         raise ValueError(self.kind)
 
 
-def call_with_retry(provider: Provider, model: str, prompt: str, oracle=None, reasoning=None, tries=5):
+def call_with_retry(provider: Provider, model: str, prompt: str, oracle=None, reasoning=None, tries=8):
+    """Retries with back-off. Rate-limit errors (429) wait longer, up to about 4 minutes in total."""
     delay = 2.0
     for k in range(tries):
         try:
@@ -78,4 +79,5 @@ def call_with_retry(provider: Provider, model: str, prompt: str, oracle=None, re
         except Exception as e:
             if k == tries - 1:
                 raise
-            time.sleep(delay); delay *= 2
+            rate_limited = "429" in str(e) or "rate limit" in str(e).lower()
+            time.sleep(max(delay, 15.0) if rate_limited else delay); delay = min(delay * 2, 60.0)

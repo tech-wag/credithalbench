@@ -135,7 +135,8 @@ def run(items, providers: dict, out_dir: str, cap_usd: float, workers=4, log=pri
     for name in dict.fromkeys(it["model"]["name"] for it in todo):
         batch = [it for it in todo if it["model"]["name"] == name]
         log(f"-> {name}: {len(batch)} calls")
-        with ThreadPoolExecutor(max_workers=workers) as ex:
+        w = batch[0]["model"].get("workers", workers)  # e.g. 1 for providers with tight rate limits
+        with ThreadPoolExecutor(max_workers=w) as ex:
             futs = [ex.submit(one, it) for it in batch]
             for f in as_completed(futs):
                 try:

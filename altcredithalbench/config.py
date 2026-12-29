@@ -15,7 +15,7 @@ MODELS = [
     {"name": "gpt-5.4-mini",      "provider": "openai",    "model": "gpt-5.4-mini",      "price_per_mtok": (0.75, 4.50),  "est_output_tokens": 350, "reasoning": "low"},
     {"name": "gemini-3.1-pro",    "provider": "google",    "model": "gemini-3.1-pro-preview", "price_per_mtok": (2.00, 12.00), "est_output_tokens": 350, "reasoning": "low"},
     {"name": "gemini-3.6-flash",  "provider": "google",    "model": "gemini-3.6-flash",  "price_per_mtok": (1.50, 7.50),  "est_output_tokens": 350, "reasoning": "low"},
-    {"name": "gpt-oss-120b",      "provider": "groq",      "model": "openai/gpt-oss-120b", "price_per_mtok": (0.15, 0.75), "est_output_tokens": 350, "reasoning": "low"},  # open weights; Groq retired Llama 3.3 70B in Aug 2026
+    {"name": "gpt-oss-120b",      "provider": "groq",      "model": "openai/gpt-oss-120b", "price_per_mtok": (0.15, 0.75), "est_output_tokens": 350, "reasoning": "low", "workers": 1},  # open weights; Groq retired Llama 3.3 70B in Aug 2026
 ]
 CAP_USD = 40.0
 REPEATS = 3            # total runs for the repeat subset
