@@ -1,5 +1,6 @@
 __pycache__/
 .pytest_cache/
-results/
+results/*
+!results/run1/
 *.zip
 .env

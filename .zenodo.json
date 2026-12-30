@@ -1,0 +1,26 @@
+{
+  "title": "AltCreditHalBench: a benchmark for LLM hallucination in alternative-credit underwriting",
+  "upload_type": "software",
+  "version": "1.0.0",
+  "description": "A benchmark of four alternative-credit underwriting tasks (income normalisation, cross-border score equivalency, fair-lending proxy screening, adverse-action reason grounding) with deterministic answer keys. Each task is asked on raw inputs and after a deterministic pre-processing step. Includes the generator, case files, a Colab runner with a spending cap, and the raw replies of seven LLMs from four providers (run 1, December 2026).",
+  "creators": [
+    {
+      "name": "Guruprakash, Athresh",
+      "affiliation": "Independent Researcher",
+      "orcid": "0009-0000-4731-7425"
+    }
+  ],
+  "keywords": [
+    "large language models",
+    "hallucination",
+    "benchmark",
+    "credit underwriting",
+    "alternative data",
+    "fair lending",
+    "adverse action",
+    "explainability",
+    "SHAP"
+  ],
+  "license": "MIT",
+  "access_right": "open"
+}
