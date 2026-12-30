@@ -124,3 +124,30 @@ def test_other_jsonl_files_in_results_folder_are_ignored(tmp_path):
     items = runner.plan(d1.build(n_per_profile=1), [{"name": "m", "provider": "mock", "model": "mock", "price_per_mtok": (1, 1)}], repeats=1)
     runner.run(items, {"mock": providers.Provider("mock")}, str(tmp_path), cap_usd=5, log=lambda *a: None)
     assert len(analyze.load(str(tmp_path))) == len(items)
+
+
+def test_load_keeps_one_result_per_key(tmp_path):
+    from altcredithalbench import analyze
+    a = {"key": "k1", "timestamp_utc": "2026-12-29T10:00:00+00:00", "x": 1}
+    b = {"key": "k1", "timestamp_utc": "2026-12-29T11:00:00+00:00", "x": 2}
+    (tmp_path / "results_m.jsonl").write_text(json.dumps(b) + "\n" + json.dumps(a) + "\n")
+    rows = analyze.load(str(tmp_path))
+    assert len(rows) == 1 and rows[0]["x"] == 1
+
+
+def test_openai_compatible_gets_4096_ceiling():
+    from altcredithalbench.providers import Provider
+    seen = {}
+    class Comp:
+        def create(self, **kw):
+            seen.update(kw)
+            class M: content = "{}"
+            class Ch: message = M()
+            class U: prompt_tokens, completion_tokens = 1, 1
+            class R: choices, usage = [Ch()], U()
+            return R()
+    class Chat: completions = Comp()
+    class C: chat = Chat()
+    p = Provider("mock"); p.kind = "openai_compatible"; p.client = C()
+    p.call("openai/gpt-oss-120b", "hi")
+    assert seen["max_tokens"] == 4096

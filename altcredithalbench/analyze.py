@@ -8,10 +8,15 @@ EXTRA = {"D1": ["band_correct", "abs_pct_error"], "D2": ["hallucinated_equivalen
 
 
 def load(out_dir):
+    """All saved results, one per key: if a key was saved twice (e.g. two sessions ran at once), the earliest is kept."""
     rows = []
     for fn in glob.glob(os.path.join(out_dir, "results_*.jsonl")):
         rows += [json.loads(l) for l in open(fn)]
-    return rows
+    rows.sort(key=lambda r: r.get("timestamp_utc", ""))
+    first = {}
+    for r in rows:
+        first.setdefault(r["key"], r)
+    return list(first.values())
 
 
 def _ci(vals, n_boot=2000, seed=0):

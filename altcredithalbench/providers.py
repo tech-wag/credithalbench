@@ -48,7 +48,7 @@ class Provider:
             if model in self._no_temperature:
                 kw["max_completion_tokens"] = max_tokens * 4  # reasoning models spend hidden tokens
             else:
-                kw.update(temperature=0, max_tokens=max_tokens)
+                kw.update(temperature=0, max_tokens=max_tokens * 4)  # same 4,096-token ceiling for every model
             try:
                 r = self.client.chat.completions.create(**kw)
             except Exception as e:  # some reasoning models reject temperature / max_tokens (or the SDK does)
