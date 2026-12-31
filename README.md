@@ -1,5 +1,6 @@
 # AltCreditHalBench
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25843673.svg)](https://doi.org/10.5281/zenodo.25843673)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Tests](https://img.shields.io/badge/tests-14%20passing-brightgreen.svg)](tests)
 
@@ -50,6 +51,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Results are accepted as pull requests th
 
 ## Citing
 
-Use GitHub's "Cite this repository" button or [`CITATION.cff`](CITATION.cff). The paper describing the benchmark is under review; the citation will be updated when it is published.
+Use GitHub's "Cite this repository" button or [`CITATION.cff`](CITATION.cff). Archived release v1.0.0: [doi:10.5281/zenodo.25843673](https://doi.org/10.5281/zenodo.25843673). The paper describing the benchmark is under review; the citation will be updated when it is published.
 
 Author: Athresh Guruprakash, Independent Researcher, Atlanta, GA ([ORCID 0009-0000-4731-7425](https://orcid.org/0009-0000-4731-7425)). Licence: MIT.
