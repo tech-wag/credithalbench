@@ -5,7 +5,7 @@
 
 **A benchmark of four alternative-credit underwriting tasks with exact answer keys. Each task is asked twice: on raw inputs, and after a deterministic, non-LLM pre-processing step. The gap shows how much of each failure a lender can remove in code.**
 
-Headline result: without the credit model's attributions, seven LLMs from four providers named the model's actual top-four adverse-action reasons only 51–73% of the time. With attributions supplied, every model reached 97–100%.
+Headline result: without the credit model's attributions, seven LLMs from four providers named the model's actual top-four adverse-action reasons only 51–72% of the time. With attributions supplied, every model reached 97–100%.
 
 ![Raw vs pre-processed scores by model and task](docs/fig1_paired.png)
 
@@ -17,11 +17,11 @@ Headline result: without the credit model's attributions, seven LLMs from four p
 | Claude Haiku 4.5 | 34% → 72% | 0% | 0.74 → 1.00 | 52% → 97% |
 | GPT-5.5 | 100% → 100% | 3% | 1.00 → 1.00 | 70% → 100% |
 | GPT-5.4 mini | 97% → 100% | 42% | 0.77 → 1.00 | 60% → 100% |
-| Gemini 3.1 Pro | 98% → 100% | 8% | 1.00 → 1.00 | 73% → 100% (118 pairs) |
-| Gemini 3.6 Flash | 84% → 100% | 0% | 1.00 → 1.00 | 64% → 100% (146 pairs) |
+| Gemini 3.1 Pro | 98% → 100% | 8% | 1.00 → 1.00 | 72% → 100% |
+| Gemini 3.6 Flash | 84% → 100% | 0% | 1.00 → 1.00 | 64% → 100% |
 | gpt-oss-120b | 50% → 100% | 97% | 0.11 → 1.00 | 51% → 100% |
 
-A = raw inputs, B = after deterministic pre-processing. D1 uses 90 cases (15 per income profile). D2 condition A has no mapping table, so the correct answer is to refer the case. Gemini rows with fewer than 150 D4 pairs are partial because of a provider quota; they will be completed in v1.0.0. Full tables: [`results/run1/tables/`](results/run1/tables), rebuilt with `python scripts/paper_tables.py results/run1`.
+A = raw inputs, B = after deterministic pre-processing. D1 uses 90 cases (15 per income profile). D2 condition A has no mapping table, so the correct answer is to refer the case. Full tables: [`results/run1/tables/`](results/run1/tables), rebuilt with `python scripts/paper_tables.py results/run1`.
 
 ## The four tasks
 
@@ -42,7 +42,7 @@ python -m pytest -q tests          # 14 tests
 python scripts/build_data.py       # rebuilds data/d1-d3 exactly from fixed seeds
 ```
 
-To run models, open [`notebooks/AltCreditHalBench_run.ipynb`](notebooks/AltCreditHalBench_run.ipynb) in Google Colab ([open in Colab](https://colab.research.google.com/github/tech-wag/credithalbench/blob/main/notebooks/AltCreditHalBench_run.ipynb)). API keys come from Colab Secrets. The notebook runs a short pilot, estimates the cost from measured token use, enforces a hard spending cap, and resumes after a disconnect. Run 1 cost $39.42 for seven models.
+To run models, open [`notebooks/AltCreditHalBench_run.ipynb`](notebooks/AltCreditHalBench_run.ipynb) in Google Colab ([open in Colab](https://colab.research.google.com/github/tech-wag/credithalbench/blob/main/notebooks/AltCreditHalBench_run.ipynb)). API keys come from Colab Secrets. The notebook runs a short pilot, estimates the cost from measured token use, enforces a hard spending cap, and resumes after a disconnect. Run 1 cost $40.17 for seven models.
 
 ## Add your model
 

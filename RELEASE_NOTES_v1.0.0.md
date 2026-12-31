@@ -6,7 +6,7 @@ First archived release, with the complete results of run 1.
 
 - Four tasks with deterministic answer keys: D1 income normalisation (300 cases), D2 cross-border equivalency (150), D3 proxy screening (100), D4 adverse-action grounding (300, built from the public German Credit data).
 - Colab runner with a pilot, measured cost estimate, hard spending cap and resume after disconnect.
-- Run 1 results (`results/run1/`): raw replies from Claude Sonnet 5.5, Claude Haiku 4.5, GPT-5.5, GPT-5.4 mini, Gemini 3.1 Pro, Gemini 3.6 Flash and gpt-oss-120b, December 29-31, 2026. Study design: 90 D1 cases, repeat runs on about 10% of D2-D4 items. Total cost $39.42.
+- Run 1 results (`results/run1/`): raw replies from Claude Sonnet 5.5, Claude Haiku 4.5, GPT-5.5, GPT-5.4 mini, Gemini 3.1 Pro, Gemini 3.6 Flash and gpt-oss-120b, December 29-31, 2026. Study design: 90 D1 cases, repeat runs on about 10% of D2-D4 items. Total cost $40.17, including about $5 of calls duplicated when two sessions ran at once and the $0.25 superseded run.
 - `scripts/paper_tables.py` rebuilds every results table from the saved replies.
 
 ## Changes since v0.1
